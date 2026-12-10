@@ -21,16 +21,33 @@
         "illuminate/contracts": "^11.0|^12.0|^13.0",
         "spatie/laravel-package-tools": "^1.16"
     },
+    "require-dev": {
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0"
+    },
     "autoload": {
         "psr-4": {
             "DgFuadmhnr\\BilingualCore\\": "src/"
         }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "DgFuadmhnr\\BilingualCore\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/pest"
     },
     "extra": {
         "laravel": {
             "providers": [
                 "DgFuadmhnr\\BilingualCore\\BilingualCoreServiceProvider"
             ]
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
         }
     },
     "minimum-stability": "stable",
