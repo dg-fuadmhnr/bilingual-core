@@ -12,5 +12,9 @@ return [
 
     'user_model' => 'App\\Models\\User',
 
-    'enable_activity_log' => false,
+    /*
+     * null = auto-enable when dg-fuadmhnr/filament-audit-trail is installed.
+     * Set to true or false to explicitly force on/off.
+     */
+    'enable_activity_log' => null,
 ];
