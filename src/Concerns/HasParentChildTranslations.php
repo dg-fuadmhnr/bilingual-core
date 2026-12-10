@@ -2,6 +2,8 @@
 
 namespace DgFuadmhnr\BilingualCore\Concerns;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -10,6 +12,15 @@ trait HasParentChildTranslations
     public const LANGUAGE_ID = 'id';
 
     public const LANGUAGE_EN = 'en';
+
+    public static function bootHasParentChildTranslations(): void
+    {
+        static::deleting(function (Model $model): void {
+            if (method_exists($model, 'isParentRecord') && $model->isParentRecord()) {
+                $model->children()->get()->each->delete();
+            }
+        });
+    }
 
     public function parent(): BelongsTo
     {
@@ -21,6 +32,39 @@ trait HasParentChildTranslations
         return $this->hasMany(static::class, 'parent_id');
     }
 
+    public function scopeForLocale(Builder $query, ?string $locale = null): Builder
+    {
+        $locale ??= app()->getLocale();
+        $defaultLocale = static::defaultLocale();
+
+        $query->where('language', $locale);
+
+        if ($locale === $defaultLocale) {
+            return $query->whereNull('parent_id');
+        }
+
+        return $query->whereNotNull('parent_id');
+    }
+
+    public function scopePrimaryOnly(Builder $query): Builder
+    {
+        return $query
+            ->where('language', static::defaultLocale())
+            ->whereNull('parent_id');
+    }
+
+    public function scopeTranslationsOnly(Builder $query): Builder
+    {
+        return $query
+            ->where('language', static::secondaryLocale())
+            ->whereNotNull('parent_id');
+    }
+
+    public function scopeWithTranslation(Builder $query): Builder
+    {
+        return $query->with(['children', 'parent']);
+    }
+
     public function translation(?string $locale = null): ?static
     {
         $locale ??= static::secondaryLocale();
@@ -30,6 +74,10 @@ trait HasParentChildTranslations
         }
 
         if ($this->isParentRecord()) {
+            if ($this->relationLoaded('children')) {
+                return $this->children->firstWhere('language', $locale);
+            }
+
             return $this->children()->where('language', $locale)->first();
         }
 
@@ -44,10 +92,19 @@ trait HasParentChildTranslations
                 return $parent;
             }
 
+            if ($parent->relationLoaded('children')) {
+                return $parent->children->firstWhere('language', $locale);
+            }
+
             return $parent->children()->where('language', $locale)->first();
         }
 
         return null;
+    }
+
+    public function hasTranslation(?string $locale = null): bool
+    {
+        return $this->translation($locale) !== null;
     }
 
     public function isParentRecord(): bool
@@ -79,5 +136,19 @@ trait HasParentChildTranslations
             self::LANGUAGE_ID => 'Indonesia (ID)',
             self::LANGUAGE_EN => 'English (EN)',
         ]);
+    }
+
+    protected function generateUniqueTranslationSlug(string $locale): string
+    {
+        $baseSlug = $this->slug.'-'.$locale;
+        $slug = $baseSlug;
+        $counter = 1;
+
+        while (static::where('slug', $slug)->where('language', $locale)->exists()) {
+            $slug = $baseSlug.'-'.$counter;
+            $counter++;
+        }
+
+        return $slug;
     }
 }

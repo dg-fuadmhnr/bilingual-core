@@ -13,4 +13,11 @@ return [
         'language' => 'Bahasa',
         'all' => 'Semua',
     ],
+    'table' => [
+        'translation' => 'Terjemahan',
+        'translated' => '✓ :locale',
+        'missing_translation' => 'Belum ada :locale',
+        'linked_parent' => '✓ :locale',
+        'translate_action' => 'Terjemahkan',
+    ],
 ];

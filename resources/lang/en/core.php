@@ -13,4 +13,11 @@ return [
         'language' => 'Language',
         'all' => 'All',
     ],
+    'table' => [
+        'translation' => 'Translation',
+        'translated' => '✓ :locale',
+        'missing_translation' => 'Missing :locale',
+        'linked_parent' => '✓ :locale',
+        'translate_action' => 'Translate',
+    ],
 ];
