@@ -9,7 +9,9 @@ trait HasLanguageTabs
 {
     public function getDefaultActiveTab(): string|int|null
     {
-        return (string) config('bilingual-core.default_locale', HasParentChildTranslations::LANGUAGE_ID);
+        $modelClass = static::getResource()::getModel();
+
+        return $modelClass::defaultLocale();
     }
 
     /**
